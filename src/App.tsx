@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Navigation from "./components/Navigation";
 import Index from "./pages/Index";
 import Dashboard from "./pages/Dashboard";
+import PitchPage from "./pages/PitchPage";
 import PorterBotPage from "./pages/PorterBotPage";
 import PlatformPage from "./pages/PlatformPage";
 import NotFound from "./pages/NotFound";
@@ -22,6 +23,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/pitch" element={<PitchPage />} />
           <Route path="/porter-bot" element={<PorterBotPage />} />
           <Route path="/platform" element={<PlatformPage />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

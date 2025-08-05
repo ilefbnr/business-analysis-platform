@@ -9,8 +9,9 @@ const Navigation = () => {
   const navItems = [
     { path: '/', label: 'Submit Idea', icon: Lightbulb },
     { path: '/dashboard', label: 'Dashboard', icon: BarChart3 },
+    { path: '/pitch', label: 'Pitch Lab', icon: Brain },
     { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
-    { path: '/platform', label: 'Platform', icon: Brain },
+    { path: '/platform', label: 'Platform', icon: User },
   ];
 
   return (

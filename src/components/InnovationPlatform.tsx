@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,20 +9,15 @@ import {
   Filter, 
   Eye, 
   MessageSquare, 
-  Star,
-  MapPin,
-  Clock,
-  DollarSign,
-  TrendingUp,
   Users,
+  Clock,
   Zap
 } from 'lucide-react';
 
 type UserRole = "startup" | "company" | "investor";
 
 const InnovationPlatform = () => {
-  const USER_ROLE = "investor" as const; 
-
+  const USER_ROLE = "company" as UserRole; 
   const featuredIdeas = [
     {
       id: 1,
@@ -64,24 +59,15 @@ const InnovationPlatform = () => {
     }
   ];
 
-  // Fonction pour déterminer les onglets disponibles selon le rôle
-  const getAvailableTabs = (): Array<{value: string, label: string}> => {
-    const role = USER_ROLE as UserRole;
-    if (role === "investor") {
-      return [
-        { value: "browse", label: "Browse Ideas" }
-      ];
-    } else if (role === "startup" || role === "company") {
-      return [
-      
-        { value: "investors", label: "Find Investors" },
-        { value: "submissions", label: "My Submissions" }
-      ];
-    }
-    return [];
-  };
+  // Onglets pour company/startup
+  const availableTabs = (USER_ROLE === "startup" || USER_ROLE === "company") 
+    ? [
+      { value: "investors", label: "Find Investors" },
+      { value: "submissions", label: "My Submissions" },
+    ] 
+    : [];
 
-  const availableTabs = getAvailableTabs();
+  const [activeTab, setActiveTab] = useState(availableTabs[0]?.value || "");
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -94,94 +80,95 @@ const InnovationPlatform = () => {
           <p className="text-gray-600">
             Discover groundbreaking ideas and connect with investors
           </p>
-          {/* Indicateur de rôle pour le développement */}
-          <div className="mt-2">
-            <Badge variant="outline" className="text-xs">
-              Current Role: {USER_ROLE.charAt(0).toUpperCase() + USER_ROLE.slice(1)}
-            </Badge>
-          </div>
         </div>
 
-        {/* Search and Filter */}
-        <div className="flex flex-col md:flex-row gap-4 mb-8">
-          <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <Input
-              placeholder="Search ideas, categories, or authors..."
-              className="pl-10"
-            />
-          </div>
-          <Button variant="outline" className="flex items-center gap-2">
-            <Filter className="w-4 h-4" />
-            Filters
-          </Button>
-        </div>
+        {/* Si c’est un investor, on affiche directement les idées (browse) sans onglet */}
+        {USER_ROLE === "investor" && (
+          <>
+            {/* Search & Filter */}
+            <div className="flex flex-col md:flex-row gap-4 mb-8">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                <Input
+                  placeholder="Search ideas, categories, or authors..."
+                  className="pl-10"
+                />
+              </div>
+              <Button variant="outline" className="flex items-center gap-2">
+                <Filter className="w-4 h-4" />
+                Filters
+              </Button>
+            </div>
 
-        {/* Navigation Tabs */}
-        <Tabs defaultValue="browse" className="mb-8">
-          <TabsList className={`grid w-full grid-cols-${availableTabs.length}`}>
-            {availableTabs.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value}>
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+            {/* Grid des idées */}
+            <div className="lg:col-span-3 mb-12">
+              <div className="grid md:grid-cols-3 gap-6">
+                {featuredIdeas.map((idea) => (
+                  <Card
+                    key={idea.id}
+                    className="hover:shadow-lg transition-shadow"
+                  >
+                    <CardHeader>
+                      <div className="flex justify-between items-start mb-2">
+                        <div className="text-right">
+                          <div className="text-sm font-semibold text-blue-600">
+                            {idea.score}
+                          </div>
+                          <div className="text-xs text-gray-500">Score</div>
+                        </div>
+                      </div>
+                      <CardTitle className="text-lg">{idea.title}</CardTitle>
+                      <CardDescription>{idea.description}</CardDescription>
+                    </CardHeader>
 
-          <TabsContent value="browse" className="mt-6">
-            <div>
-              {/* Main Content */}
-              <div className="lg:col-span-3">
-                <div className="grid md:grid-cols-3 gap-6">
-                  {featuredIdeas.map((idea) => (
-                    <Card key={idea.id} className="hover:shadow-lg transition-shadow">
-                      <CardHeader>
-                        <div className="flex justify-between items-start mb-2">
-                          <div className="text-right">
-                            <div className="text-sm font-semibold text-blue-600">
-                              {idea.score}
-                            </div>
-                            <div className="text-xs text-gray-500">Score</div>
-                          </div>
-                        </div>
-                        <CardTitle className="text-lg">{idea.title}</CardTitle>
-                        <CardDescription>{idea.description}</CardDescription>
-                      </CardHeader>
-                      
-                      <CardContent>
-                        <div className="flex flex-wrap gap-1 mb-4">
-                          {idea.tags.map((tag, index) => (
-                            <Badge key={index} variant="outline" className="text-xs">
-                              {tag}
-                            </Badge>
-                          ))}
-                        </div>
+                    <CardContent>
+                      <div className="flex flex-wrap gap-1 mb-4">
+                        {idea.tags.map((tag, index) => (
+                          <Badge
+                            key={index}
+                            variant="outline"
+                            className="text-xs"
+                          >
+                            {tag}
+                          </Badge>
+                        ))}
+                      </div>
 
-                        <div className="flex justify-between items-center">
-                          <div className="flex items-center gap-1 text-xs text-gray-500">
-                            <Clock className="w-3 h-3" />
-                            <span>{idea.timeAgo}</span>
-                          </div>
-                          <div className="flex gap-2">
-                            <Button size="sm" variant="outline">
-                              <Eye className="w-4 h-4 mr-1" />
-                              View Details
-                            </Button>
-                            <Button size="sm" variant="porter" className="text-white">
-                              <MessageSquare className="w-4 h-4" />
-                                Contact
-                            </Button>
-                          </div>
+                      <div className="flex justify-between items-center">
+                        <div className="flex items-center gap-1 text-xs text-gray-500">
+                          <Clock className="w-3 h-3" />
+                          <span>{idea.timeAgo}</span>
                         </div>
-                      </CardContent>
-                    </Card>
-                  ))}
-                </div>
+                        <div className="flex gap-2">
+                          <Button size="sm" variant="outline">
+                            <Eye className="w-4 h-4 mr-1" />
+                            View Details
+                          </Button>
+                          <Button size="sm" variant="porter" className="text-white">
+                            <MessageSquare className="w-4 h-4" />
+                            Contact
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
               </div>
             </div>
-          </TabsContent>
+          </>
+        )}
 
-          {/* Find Investors Tab - Visible seulement pour startup et company */}
-          {((USER_ROLE as UserRole) === "startup" || (USER_ROLE as UserRole) === "company") && (
+        {/* Si c’est company ou startup, on affiche les onglets Find Investors + My Submissions */}
+        {(USER_ROLE === "company" || USER_ROLE === "startup") && (
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
+            <TabsList className="grid w-full grid-cols-2">
+              {availableTabs.map((tab) => (
+                <TabsTrigger key={tab.value} value={tab.value}>
+                  {tab.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+
             <TabsContent value="investors" className="mt-6">
               <div className="text-center py-12">
                 <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
@@ -189,12 +176,10 @@ const InnovationPlatform = () => {
                 <p className="text-gray-600 mb-6">
                   Connect with investors looking for innovative opportunities
                 </p>
+                
               </div>
             </TabsContent>
-          )}
 
-          {/* My Submissions Tab - Visible seulement pour startup et company */}
-          {((USER_ROLE as UserRole) === "startup" || (USER_ROLE as UserRole) === "company") && (
             <TabsContent value="submissions" className="mt-6">
               <div className="text-center py-12">
                 <Zap className="w-16 h-16 text-gray-400 mx-auto mb-4" />
@@ -202,10 +187,11 @@ const InnovationPlatform = () => {
                 <p className="text-gray-600 mb-6">
                   Track your submitted ideas and their performance
                 </p>
+              
               </div>
             </TabsContent>
-          )}
-        </Tabs>
+          </Tabs>
+        )}
       </div>
     </div>
   );

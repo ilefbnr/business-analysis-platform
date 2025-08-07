@@ -16,29 +16,30 @@ type UserRole = 'startup' | 'company' | 'investor';
 const Navigation = () => {
   const location = useLocation();
 
-  // 🟩 Modifier ici pour tester les rôles
-  const USER_ROLE: UserRole = 'investor'; // 'company' | 'startup' | 'investor'
+  const USER_ROLE: UserRole = 'company';
 
-  // Définir les éléments de navigation selon le rôle
-  const navItems = (() => {
-    if (USER_ROLE === 'investor') {
-      return [
-        { path: '/platform', label: 'Find Clients', icon: Handshake },
-        { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
-        
-      ];
+  const getNavItems = (role: UserRole) => {
+    switch (role) {
+      case 'investor':
+        return [
+          { path: '/platform', label: 'Find Clients', icon: Handshake },
+          { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
+        ];
+      case 'startup':
+      case 'company':
+        return [
+          { path: '/', label: 'Submit Idea', icon: Lightbulb },
+          { path: '/dashboard', label: "Porter's 5Forces", icon: BarChart3 },
+          { path: '/pitch', label: 'Pitch Lab', icon: Mic },
+          { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
+          { path: '/platform', label: 'Find Investors', icon: Handshake },
+        ];
+      default:
+        return [];
     }
+  };
 
-    // Pour startup et company
-    return [
-      { path: '/', label: 'Submit Idea', icon: Lightbulb },
-      { path: '/dashboard', label: "Porter's 5Forces", icon: BarChart3 },
-      { path: '/pitch', label: 'Pitch Lab', icon: Mic },
-      { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
-      { path: '/platform', label: 'Find Investors', icon: Handshake },
-     
-    ];
-  })();
+  const navItems = getNavItems(USER_ROLE);
 
   return (
     <nav className="bg-card border-b border-border shadow-sm">

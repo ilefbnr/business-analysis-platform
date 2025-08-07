@@ -175,48 +175,6 @@ const PorterBot = () => {
                 ))}
               </CardContent>
             </Card>
-
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Button variant="outline" className="w-full justify-start">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Upload Pitch Video
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Export Chat History
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <BarChart3 className="w-4 h-4 mr-2" />
-                  View Dashboard
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* Analysis Context */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Analysis Context</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Business Idea:</span>
-                  <span className="font-medium">Farm Platform</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Analysis Date:</span>
-                  <span className="font-medium">Today</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Viability Score:</span>
-                  <span className="font-medium text-porter-blue">72/100</span>
-                </div>
-              </CardContent>
-            </Card>
           </div>
         </div>
       </div>

@@ -1,6 +1,10 @@
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { Button } from "@/components/ui/button";
+import axios from "axios";
+import LogoutButton from "../components/ui/logout-button"
+
+
 import {
   Brain,
   BarChart3,
@@ -9,37 +13,65 @@ import {
   User,
   Mic,
   Handshake
-} from 'lucide-react';
+} from "lucide-react";
 
-type UserRole = 'startup' | 'company' | 'investor';
+type UserRole = "investor" | "strategist" |"startup" | null;
 
 const Navigation = () => {
   const location = useLocation();
+  const [userRole, setUserRole] = useState<UserRole>(null);
+  const [loading, setLoading] = useState(true);
 
-  const USER_ROLE: UserRole = 'company';
+  useEffect(() => {
+    const fetchRole = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+        return;
+      }
+
+      try {
+        const meRes = await axios.get("http://127.0.0.1:8000/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setUserRole(meRes.data.role);
+      } catch (error) {
+        console.error("Failed to fetch user role", error);
+        window.location.href = "/login";
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchRole();
+  }, []);
+
+  if (loading) {
+    return <div>Loading navigation...</div>; // or a spinner
+  }
 
   const getNavItems = (role: UserRole) => {
     switch (role) {
-      case 'investor':
+      case "investor":
         return [
-          { path: '/platform', label: 'Find Clients', icon: Handshake },
-          { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
+          { path: "/platform", label: "Find Clients", icon: Handshake },
+          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
         ];
-      case 'startup':
-      case 'company':
+      case "startup":
+      case "strategist":
         return [
-          { path: '/', label: 'Submit Idea', icon: Lightbulb },
-          { path: '/dashboard', label: "Porter's 5Forces", icon: BarChart3 },
-          { path: '/pitch', label: 'Pitch Lab', icon: Mic },
-          { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
-          { path: '/platform', label: 'Find Investors', icon: Handshake },
+          { path: "/", label: "Submit Idea", icon: Lightbulb },
+          { path: "/dashboard", label: "Porter's 5Forces", icon: BarChart3 },
+          { path: "/pitch", label: "Pitch Lab", icon: Mic },
+          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
+          { path: "/platform", label: "Find Investors", icon: Handshake },
         ];
       default:
         return [];
     }
   };
 
-  const navItems = getNavItems(USER_ROLE);
+  const navItems = getNavItems(userRole);
 
   return (
     <nav className="bg-card border-b border-border shadow-sm">
@@ -62,7 +94,7 @@ const Navigation = () => {
               return (
                 <Link key={item.path} to={item.path}>
                   <Button
-                    variant={isActive ? 'porter' : 'ghost'}
+                    variant={isActive ? "porter" : "ghost"}
                     size="sm"
                     className="flex items-center space-x-2"
                   >
@@ -76,10 +108,9 @@ const Navigation = () => {
 
           {/* User Actions */}
           <div className="flex items-center space-x-4">
-            <Button variant="outline" size="sm">
-              <User className="w-4 h-4 mr-2" />
+            <LogoutButton variant="outline" size="sm">
               Logout
-            </Button>
+            </LogoutButton>
           </div>
         </div>
       </div>

@@ -1,73 +1,142 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { 
-  Search, 
-  Filter, 
-  Eye, 
-  MessageSquare, 
+import React, { useEffect, useState } from "react";
+import axios from "axios";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Search,
+  Filter,
+  Eye,
+  MessageSquare,
   Users,
   Clock,
-  Zap
-} from 'lucide-react';
+  Zap,
+} from "lucide-react";
 
-type UserRole = "startup" | "company" | "investor";
+type UserRole = "investor" | "Idea Owner" |"startup" | null;
 
 const InnovationPlatform = () => {
-  const USER_ROLE = "company" as UserRole; 
+  const [USER_ROLE, setUserRole] = useState<UserRole>(null);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<string>("");
+
   const featuredIdeas = [
     {
       id: 1,
       title: "AI-Powered Personal Fitness Coach",
-      description: "Mobile app that creates personalized workout plans using computer vision and machine learning.",
+      description:
+        "Mobile app that creates personalized workout plans using computer vision and machine learning.",
       author: "Sarah Chen",
       tags: ["AI", "Fitness", "Mobile App", "Computer Vision"],
       score: "85/100",
       funding: "$500K",
-      timeAgo: "2 days ago"
+      timeAgo: "2 days ago",
     },
     {
       id: 2,
       title: "Sustainable Packaging Solutions",
-      description: "Biodegradable packaging made from agricultural waste for e-commerce companies.",
+      description:
+        "Biodegradable packaging made from agricultural waste for e-commerce companies.",
       author: "Michael Rodriguez",
       tags: ["Sustainability", "E-commerce", "Manufacturing", "Green Tech"],
       score: "78/100",
       location: "Austin, TX",
-      timeAgo: "1 week ago"
+      timeAgo: "1 week ago",
     },
     {
       id: 3,
       title: "Virtual Reality Learning Platform",
-      description: "Immersive VR education platform for STEM subjects in K-12 schools.",
+      description:
+        "Immersive VR education platform for STEM subjects in K-12 schools.",
       author: "Dr. Emily Watson",
       tags: ["VR", "Education", "STEM", "K-12"],
       score: "72/100",
-      timeAgo: "3 days ago"
+      timeAgo: "3 days ago",
     },
     {
       id: 4,
       title: "Smart Home Energy Optimizer",
-      description: "IoT system that automatically optimizes home energy consumption and reduces utility costs.",
+      description:
+        "IoT system that automatically optimizes home energy consumption and reduces utility costs.",
       author: "Alex Kim",
       tags: ["IoT", "Smart Home", "Energy", "Automation"],
       score: "81/100",
-      timeAgo: "5 days ago"
-    }
+      timeAgo: "5 days ago",
+    },
   ];
 
-  // Onglets pour company/startup
-  const availableTabs = (USER_ROLE === "startup" || USER_ROLE === "company") 
-    ? [
-      { value: "investors", label: "Find Investors" },
-      { value: "submissions", label: "My Submissions" },
-    ] 
-    : [];
+  useEffect(() => {
+    const fetchUserRole = async () => {
+      const token = localStorage.getItem("token");
+      if (!token) {
+        window.location.href = "/login";
+        return;
+      }
+      try {
+        const meRes = await axios.get("http://127.0.0.1:8000/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setUserRole(meRes.data.role);
+        // Set initial active tab for company/startup
+        if (meRes.data.role === "company" || meRes.data.role === "startup") {
+          setActiveTab("investors");
+        }
+      } catch (error) {
+        console.error("Failed to fetch user role", error);
+        window.location.href = "/login";
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const [activeTab, setActiveTab] = useState(availableTabs[0]?.value || "");
+    fetchUserRole();
+  }, []);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
+
+  if (!USER_ROLE) {
+    return <div>Unable to determine user role.</div>;
+  }
+
+  // Tabs for company or startup users
+  const availableTabs =
+    USER_ROLE === "startup" || USER_ROLE === "Idea Owner"
+      ? [
+          { value: "investors", label: "Find Investors" },
+          { value: "submissions", label: "My Submissions" },
+        ]
+      : [];
+
+  const getNavItems = (role: UserRole) => {
+    switch (role) {
+      case "investor":
+        return [
+          { path: "/platform", label: "Find Clients", icon: Users },
+          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
+        ];
+      case "startup":
+      case "Idea Owner":
+        return [
+          { path: "/", label: "Submit Idea", icon: Zap },
+          { path: "/dashboard", label: "Porter's 5 Forces", icon: Filter },
+          { path: "/pitch", label: "Pitch Lab", icon: Eye },
+          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
+          { path: "/platform", label: "Find Investors", icon: Users },
+        ];
+      default:
+        return [];
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -82,7 +151,7 @@ const InnovationPlatform = () => {
           </p>
         </div>
 
-        {/* Si c’est un investor, on affiche directement les idées (browse) sans onglet */}
+        {/* If investor, show ideas grid directly */}
         {USER_ROLE === "investor" && (
           <>
             {/* Search & Filter */}
@@ -100,7 +169,7 @@ const InnovationPlatform = () => {
               </Button>
             </div>
 
-            {/* Grid des idées */}
+            {/* Ideas Grid */}
             <div className="lg:col-span-3 mb-12">
               <div className="grid md:grid-cols-3 gap-6">
                 {featuredIdeas.map((idea) => (
@@ -124,11 +193,7 @@ const InnovationPlatform = () => {
                     <CardContent>
                       <div className="flex flex-wrap gap-1 mb-4">
                         {idea.tags.map((tag, index) => (
-                          <Badge
-                            key={index}
-                            variant="outline"
-                            className="text-xs"
-                          >
+                          <Badge key={index} variant="outline" className="text-xs">
                             {tag}
                           </Badge>
                         ))}
@@ -158,8 +223,8 @@ const InnovationPlatform = () => {
           </>
         )}
 
-        {/* Si c’est company ou startup, on affiche les onglets Find Investors + My Submissions */}
-        {(USER_ROLE === "company" || USER_ROLE === "startup") && (
+        {/* If company or startup, show tabs */}
+        {(USER_ROLE === "Idea Owner" || USER_ROLE === "startup") && (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
             <TabsList className="grid w-full grid-cols-2">
               {availableTabs.map((tab) => (
@@ -176,7 +241,6 @@ const InnovationPlatform = () => {
                 <p className="text-gray-600 mb-6">
                   Connect with investors looking for innovative opportunities
                 </p>
-                
               </div>
             </TabsContent>
 
@@ -187,7 +251,6 @@ const InnovationPlatform = () => {
                 <p className="text-gray-600 mb-6">
                   Track your submitted ideas and their performance
                 </p>
-              
               </div>
             </TabsContent>
           </Tabs>

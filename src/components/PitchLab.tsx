@@ -149,7 +149,7 @@ const PitchLab = () => {
 
           {/* Audio Recording Tab */}
           <TabsContent value="record">
-            <div className="grid lg:grid-cols-3 gap-6">
+            <div className="grid lg:grid-cols-1 gap-6">
               <div className="lg:col-span-2">
                 <Card className="shadow-elegant">
                   <CardHeader>
@@ -201,45 +201,6 @@ const PitchLab = () => {
                         </Button>
                       </div>
                     )}
-                  </CardContent>
-                </Card>
-              </div>
-
-              {/* Recording Tips */}
-              <div>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Recording Tips</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-success rounded-full mt-2"></div>
-                      <div>
-                        <h4 className="font-medium">Clear Environment</h4>
-                        <p className="text-sm text-muted-foreground">Record in a quiet space</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-info rounded-full mt-2"></div>
-                      <div>
-                        <h4 className="font-medium">Speak Clearly</h4>
-                        <p className="text-sm text-muted-foreground">Articulate your words distinctly</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-warning rounded-full mt-2"></div>
-                      <div>
-                        <h4 className="font-medium">Be Confident</h4>
-                        <p className="text-sm text-muted-foreground">Maintain steady pace and tone</p>
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-porter-purple rounded-full mt-2"></div>
-                      <div>
-                        <h4 className="font-medium">Tell a Story</h4>
-                        <p className="text-sm text-muted-foreground">Structure: Problem → Solution → Impact</p>
-                      </div>
-                    </div>
                   </CardContent>
                 </Card>
               </div>
@@ -364,9 +325,6 @@ const PitchLab = () => {
                             <Play className="w-4 h-4" />
                           </Button>
                           <Button variant="outline" size="sm">
-                            <BarChart3 className="w-4 h-4" />
-                          </Button>
-                          <Button variant="outline" size="sm">
                             <Download className="w-4 h-4" />
                           </Button>
                           <Button variant="outline" size="sm">
@@ -374,13 +332,7 @@ const PitchLab = () => {
                           </Button>
                         </div>
                       </div>
-                      
-                      {pitch.transcript && (
-                        <div className="bg-muted p-3 rounded text-sm">
-                          <strong>Transcript: </strong>
-                          {pitch.transcript}
-                        </div>
-                      )}
+                    
                     </CardContent>
                   </Card>
                 ))}

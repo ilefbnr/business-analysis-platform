@@ -81,7 +81,7 @@ const BusinessDashboard = () => {
               Business Analysis Dashboard
             </h1>
             <p className="text-muted-foreground">
-              Porter's 5 Forces Analysis for: <span className="font-semibold">Farm-to-Consumer Platform</span>
+              Porter's 5 Forces Analysis for: <span className="font-semibold">.......</span>
             </p>
           </div>
           <div className="flex gap-3">
@@ -89,9 +89,9 @@ const BusinessDashboard = () => {
               <MessageSquare className="w-4 h-4 mr-2" />
               Ask Porter Bot
             </Button>
-            <Button variant="porter">
-              <Upload className="w-4 h-4 mr-2" />
-              Upload Pitch Video
+            <Button variant="outline" className="w-full justify-start">
+              <FileText className="w-4 h-4 mr-2" />
+                Export Full Report
             </Button>
           </div>
         </div>
@@ -195,27 +195,6 @@ const BusinessDashboard = () => {
                 <p className="text-sm text-muted-foreground">
                   Your idea shows strong market potential with manageable risks.
                 </p>
-              </CardContent>
-            </Card>
-
-            {/* Quick Actions */}
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Button variant="outline" className="w-full justify-start">
-                  <MessageSquare className="w-4 h-4 mr-2" />
-                  Chat with Porter Bot
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <Upload className="w-4 h-4 mr-2" />
-                  Upload Pitch Video
-                </Button>
-                <Button variant="outline" className="w-full justify-start">
-                  <FileText className="w-4 h-4 mr-2" />
-                  Export Full Report
-                </Button>
               </CardContent>
             </Card>
 

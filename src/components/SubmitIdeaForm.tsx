@@ -67,7 +67,7 @@ const SubmitIdeaForm = () => {
 
     toast({
       title: "Analysis Started",
-      description: "Your idea is being analyzed using Porter's 5 Forces framework.",
+      description: "Your idea is being analyzed using  framework.",
     });
     
     // Simulate analysis process
@@ -113,19 +113,19 @@ const SubmitIdeaForm = () => {
                   Describe Your Business Idea
                 </CardTitle>
                 <CardDescription>
-                  Provide as much detail as possible about your business concept, target market, and goals.
+                  Describe your FinTech business idea, target market, and goals in detail
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div>
                   <Textarea
-                    placeholder="Example: A mobile app that connects local farmers directly with consumers, eliminating middlemen and providing fresh produce at competitive prices. The platform would include features like real-time inventory, delivery scheduling, and farmer profiles..."
+                    placeholder="Example: ..."
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     className="min-h-[200px] resize-none"
                   />
                   <div className="text-sm text-muted-foreground mt-2">
-                    {description.length}/2000 characters
+                    {description.length}/200 characters
                   </div>
                 </div>
 
@@ -196,10 +196,10 @@ const SubmitIdeaForm = () => {
                   <div className="grid gap-1.5 leading-none">
                     <label htmlFor="market-viability" className="text-sm font-medium flex items-center gap-2">
                       <Target className="w-4 h-4 text-success" />
-                      Market Viability
+                      Domain
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Clear target market and demand
+                       The idea must be in the FinTech sector
                     </p>
                   </div>
                 </div>
@@ -214,11 +214,11 @@ const SubmitIdeaForm = () => {
                   />
                   <div className="grid gap-1.5 leading-none">
                     <label htmlFor="competitive-edge" className="text-sm font-medium flex items-center gap-2">
-                      <Users className="w-4 h-4 text-info" />
-                      Competitive Edge
+                      <Target className="w-4 h-4 text-success" />
+                      Problem
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Unique value proposition
+                      What financial problem does the idea aim to solve?
                     </p>
                   </div>
                 </div>
@@ -233,18 +233,18 @@ const SubmitIdeaForm = () => {
                   />
                   <div className="grid gap-1.5 leading-none">
                     <label htmlFor="revenue-model" className="text-sm font-medium flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-warning" />
-                      Revenue Model
+                      <Target className="w-4 h-4 text-success" />
+                      Solution
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Sustainable monetization strategy
+                       What is the proposed solution?
                     </p>
                   </div>
                 </div>
 
                 <div className="flex items-center space-x-2">
                   <Checkbox 
-                    id="team-capability"
+                    id="input"
                     checked={requirements.teamCapability}
                     onCheckedChange={(checked) => 
                       setRequirements(prev => ({ ...prev, teamCapability: checked as boolean }))
@@ -252,43 +252,51 @@ const SubmitIdeaForm = () => {
                   />
                   <div className="grid gap-1.5 leading-none">
                     <label htmlFor="team-capability" className="text-sm font-medium flex items-center gap-2">
-                      <Users className="w-4 h-4 text-porter-purple" />
-                      Team Capability
+                     <Target className="w-4 h-4 text-success" />
+                      Input
                     </label>
                     <p className="text-xs text-muted-foreground">
-                      Skills to execute the vision
+                      What data or resources are needed for the idea to work?(e.g., banking data, APIs, users...)
                     </p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Analysis Pipeline */}
-            <Card className="mt-6">
-              <CardHeader>
-                <CardTitle>Analysis Pipeline</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 bg-porter-blue rounded-full"></div>
-                  <span>Verif Agent Enhancement</span>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="output"
+                    checked={requirements.teamCapability}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, teamCapability: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="team-capability" className="text-sm font-medium flex items-center gap-2">
+                      <Target className="w-4 h-4 text-success" />
+                      Output
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                       What is the expected result or value delivered to the user?
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 bg-muted rounded-full"></div>
-                  <span>Deep Market Crawling</span>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="target-market"
+                    checked={requirements.teamCapability}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, teamCapability: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="team-capability" className="text-sm font-medium flex items-center gap-2">
+                    <Target className="w-4 h-4 text-success" />
+                     Target Market
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      Who are the intended users or customers?
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 bg-muted rounded-full"></div>
-                  <span>Data Cleaning & R&G</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 bg-muted rounded-full"></div>
-                  <span>Porter's 5 Forces Analysis</span>
-                </div>
-                <div className="flex items-center gap-3 text-sm">
-                  <div className="w-2 h-2 bg-muted rounded-full"></div>
-                  <span>Strategic Recommendations</span>
-                </div>
+              
               </CardContent>
             </Card>
           </div>

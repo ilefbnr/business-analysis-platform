@@ -5,7 +5,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Upload, Lightbulb, Target, Users, DollarSign } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { useToast } from '@/components/ui/use-toast';
+import { useNavigate } from 'react-router-dom';
 
 type UserRole = 'startup' | 'company' | 'investor'|null;
 
@@ -25,9 +26,18 @@ const SubmitIdeaForm = () => {
     competitiveEdge: false,
     revenueModel: false,
     teamCapability: false,
+    problem: false,
+    solution: false,
+    input: false,
+    output: false,
+    targetMarket: false,
   });
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isRunningPipeline, setIsRunningPipeline] = useState(false);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
   // Upload CSV files immediately
   const handleUpload = async (files: File[]) => {
@@ -51,12 +61,97 @@ const SubmitIdeaForm = () => {
     }
   };
 
-  // Run workflow when button clicked
+  // Analyze idea when button clicked
   const handleAnalyze = async () => {
+    if (!description.trim()) {
+      toast({
+        title: "No description provided",
+        description: "Please describe your business idea before running analysis.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsAnalyzing(true);
+    try {
+      const response = await fetch('http://127.0.0.1:8090/verify_idea', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idea: description }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      await response.json(); // Consume the initial response
+
+      // Fetch the full idea report
+      const reportResponse = await fetch('http://127.0.0.1:8090/idea_report');
+      if (!reportResponse.ok) {
+        throw new Error(`HTTP error! status: ${reportResponse.status}`);
+      }
+      const reportData = await reportResponse.json();
+      setAnalysisResult(reportData);
+
+      toast({
+        title: "Analysis Complete",
+        description: "Your idea has been verified and enhanced!",
+      });
+    } catch (error) {
+      toast({
+        title: "Analysis Failed",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleRunPipeline = async () => {
+    setIsRunningPipeline(true);
+    try {
+      const response = await fetch('http://127.0.0.1:8090/run_pipeline', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idea: description }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      await response.json();
+
+      toast({
+        title: "Pipeline Complete",
+        description: "Your full analysis is ready! Redirecting to dashboard...",
+      });
+
+      // Redirect to dashboard
+      navigate('/dashboard');
+    } catch (error) {
+      toast({
+        title: "Pipeline Failed",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsRunningPipeline(false);
+    }
+  };
+
+  // Run workflow for CSV analysis
+  const handleRunWorkflow = async () => {
     if (uploadedFiles.length === 0) {
       toast({
         title: "No files uploaded",
-        description: "Please upload CSV files before running analysis.",
+        description: "Please upload CSV files before running workflow.",
         variant: "destructive",
       });
       return;
@@ -64,8 +159,6 @@ const SubmitIdeaForm = () => {
 
     try {
       toast({ title: "Workflow Started", description: "Generating your business report..." });
-
-
      
       const response = await fetch("http://127.0.0.1:7000/run-workflow");
       if (!response.ok) throw new Error("Workflow failed");
@@ -74,7 +167,7 @@ const SubmitIdeaForm = () => {
 
       const fileName = data.report_filename
       console.log("Report filename:", fileName)
-            const responsen = await fetch("http://127.0.0.1:7000/reports/"+fileName, {
+      const responsen = await fetch("http://127.0.0.1:7000/reports/"+fileName, {
         method: "GET",
       })
       const blob = await responsen.blob()
@@ -87,13 +180,11 @@ const SubmitIdeaForm = () => {
       document.body.removeChild(link)
       window.URL.revokeObjectURL(url)
 
-
       toast({
         title: "Workflow Complete",
         description: `Report generated: ${data.report_filename}`,
       });
       console.log("Workflow result:", data);
-
 
     } catch (err: any) {
       console.error(err);
@@ -141,7 +232,7 @@ const SubmitIdeaForm = () => {
                     className="min-h-[200px] resize-none"
                   />
                   <div className="text-sm text-muted-foreground mt-2">
-                    {description.length}/200 characters
+                    {description.length} characters
                   </div>
                 </div>
 
@@ -170,21 +261,97 @@ const SubmitIdeaForm = () => {
                     Upload CSV Data
                   </Button>
                   <span className="text-sm text-muted-foreground">
-                    {uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""} uploaded
+                    {uploadedFiles.length > 0 ? `${uploadedFiles.length} file${uploadedFiles.length !== 1 ? "s" : ""} uploaded` : "Optional"}
                   </span>
                 </div>
 
                 {/* Analyze Data Button */}
                 <Button
                   onClick={handleAnalyze}
-                  variant="porter"
-                  size="lg"
-                  className="w-full mt-4"
+                  variant="porter" 
+                  size="lg" 
+                  className="w-full"
+                  disabled={!description.trim() || isAnalyzing}
                 >
-                  Analyze Data →
+                  {isAnalyzing ? 'Analyzing...' : 'Analyze Idea →'}
                 </Button>
+
+                {/* Run Workflow Button for CSV Analysis */}
+                {uploadedFiles.length > 0 && (
+                  <Button
+                    onClick={handleRunWorkflow}
+                    variant="outline"
+                    size="lg"
+                    className="w-full"
+                  >
+                    Run CSV Analysis →
+                  </Button>
+                )}
               </CardContent>
             </Card>
+
+            {/* Analysis Result */}
+            {analysisResult && (
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle>Idea Analysis Report</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold">Enhanced Idea:</h3>
+                    <p className="text-sm">{analysisResult?.idea}</p>
+                  </div>
+                  {analysisResult?.analysis && (
+                    <div>
+                      <h3 className="font-semibold">Analysis:</h3>
+                      <p className="text-sm">FinTech: {analysisResult.analysis.is_fintech ? 'Yes' : 'No'}</p>
+                      <p className="text-sm">FinTech Score: {analysisResult.analysis.fintech_score}</p>
+                      <p className="text-sm">Completeness Score: {analysisResult.analysis.completeness_score}</p>
+                      <p className="text-sm">Feasibility Score: {analysisResult.analysis.feasibility_score}</p>
+                      <p className="text-sm">Overall Score: {analysisResult.analysis.overall_score}</p>
+                      <p className="text-sm">Category: {analysisResult.analysis.category}</p>
+                      <p className="text-sm">Recommendation: {analysisResult.analysis.recommendation}</p>
+                      <p className="text-sm">Feedback: {analysisResult.analysis.feedback}</p>
+                    </div>
+                  )}
+                  {analysisResult?.analysis?.missing_elements && (
+                    <div>
+                      <h3 className="font-semibold">Missing Elements:</h3>
+                      <ul className="list-disc pl-5 text-sm">
+                        {analysisResult.analysis.missing_elements.map((item: string, index: number) => (
+                          <li key={index}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {analysisResult?.analysis?.strengths && (
+                    <div>
+                      <h3 className="font-semibold">Strengths:</h3>
+                      <ul className="list-disc pl-5 text-sm">
+                        {analysisResult.analysis.strengths.map((item: string, index: number) => (
+                          <li key={index}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {analysisResult?.timestamp && (
+                    <div>
+                      <h3 className="font-semibold">Timestamp:</h3>
+                      <p className="text-sm">{analysisResult.timestamp}</p>
+                    </div>
+                  )}
+                  <Button 
+                    onClick={handleRunPipeline}
+                    variant="porter" 
+                    size="lg" 
+                    className="w-full mt-4"
+                    disabled={isRunningPipeline}
+                  >
+                    {isRunningPipeline ? 'Running...' : 'Run Full Pipeline →'}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Enhancement Suggestions */}
             <Card className="mt-6">
@@ -201,6 +368,7 @@ const SubmitIdeaForm = () => {
                       key={index}
                       variant="secondary"
                       className="cursor-pointer hover:bg-accent-foreground hover:text-accent transition-colors"
+                      onClick={() => setDescription(prev => prev + ' ' + suggestion)}
                     >
                       {suggestion}
                     </Badge>
@@ -243,6 +411,99 @@ const SubmitIdeaForm = () => {
                     </div>
                   </div>
                 ))}
+
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="problem"
+                    checked={requirements.problem}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, problem: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="problem" className="text-sm font-medium flex items-center gap-2">
+                      <Target className="w-4 h-4 text-success" />
+                      Problem
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      What financial problem does the idea aim to solve?
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="solution"
+                    checked={requirements.solution}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, solution: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="solution" className="text-sm font-medium flex items-center gap-2">
+                      <Target className="w-4 h-4 text-success" />
+                      Solution
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                       What is the proposed solution?
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="input"
+                    checked={requirements.input}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, input: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="input" className="text-sm font-medium flex items-center gap-2">
+                     <Target className="w-4 h-4 text-success" />
+                      Input
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      What data or resources are needed for the idea to work?(e.g., banking data, APIs, users...)
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="output"
+                    checked={requirements.output}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, output: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="output" className="text-sm font-medium flex items-center gap-2">
+                      <Target className="w-4 h-4 text-success" />
+                      Output
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                       What is the expected result or value delivered to the user?
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox 
+                    id="target-market"
+                    checked={requirements.targetMarket}
+                    onCheckedChange={(checked) => 
+                      setRequirements(prev => ({ ...prev, targetMarket: checked as boolean }))
+                    }
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label htmlFor="target-market" className="text-sm font-medium flex items-center gap-2">
+                    <Target className="w-4 h-4 text-success" />
+                     Target Market
+                    </label>
+                    <p className="text-xs text-muted-foreground">
+                      Who are the intended users or customers?
+                    </p>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </div>

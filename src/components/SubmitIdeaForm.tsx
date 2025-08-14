@@ -16,6 +16,28 @@ const SubmitIdeaForm = () => {
     teamCapability: false,
   });
   const { toast } = useToast();
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+  const handleUpload = async (files: File[] = uploadedFiles) => {
+  if (uploadedFiles.length === 0) return;
+
+  const formData = new FormData();
+  uploadedFiles.forEach((file) => {
+    formData.append("files", file); // "files" should match your Flask field name
+  });
+
+  const response = await fetch("http://127.0.0.1:8000/upload-csv", {
+    method: "POST",
+    body: formData,
+  });
+
+  if (response.ok) {
+    console.log("Files uploaded successfully");
+  } else {
+    console.error("Upload failed");
+  }
+};
+
+
 
   const handleAnalyze = () => {
     if (!description.trim()) {
@@ -92,22 +114,79 @@ const SubmitIdeaForm = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Local Data
-                  </Button>
-                  <span className="text-sm text-muted-foreground">0/2000 characters</span>
-                </div>
+  <input
+    id="file-upload"
+    type="file"
+    accept=".csv"
+    multiple
+    className="hidden"
+    onChange={(e) => {
+      if (e.target.files) {
+        setUploadedFiles(Array.from(e.target.files));
+      }
+    }}
+  />
 
-                <Button 
-                  onClick={handleAnalyze}
-                  variant="porter" 
-                  size="lg" 
-                  className="w-full"
-                  disabled={!description.trim()}
-                >
-                  Analyze Idea →
-                </Button>
+  <Button
+    variant="outline"
+    size="sm"
+    onClick={() => document.getElementById("file-upload")?.click()}
+  >
+    <Upload className="w-4 h-4 mr-2" />
+    Upload CSV Data
+  </Button>
+  <span className="text-sm text-muted-foreground">
+    {description.length}/2000 characters
+  </span>
+</div>
+<span className="text-sm text-muted-foreground">
+    {uploadedFiles.length} file{uploadedFiles.length !== 1 ? "s" : ""} uploaded
+  </span>
+
+
+
+                <Button
+  onClick={async () => {
+    if (uploadedFiles.length === 0) {
+      toast({
+        title: "No files uploaded",
+        description: "Please upload CSV files before running analysis.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    toast({
+      title: "Workflow Started",
+      description: "Your business report is being generated.",
+    });
+
+    try {
+      const response = await fetch("http://127.0.0.1:8000/run-workflow");
+      if (!response.ok) throw new Error("Workflow failed");
+
+      const data = await response.json();
+      toast({
+        title: "Workflow Complete",
+        description: `Report generated: ${data.report_filename}`,
+      });
+
+      console.log("Workflow result:", data);
+    } catch (err) {
+      console.error(err);
+      toast({
+        title: "Workflow Error",
+        description: "Something went wrong while generating the report.",
+        variant: "destructive",
+      });
+    }
+  }}
+  variant="porter"
+  size="lg"
+  className="w-full mt-4"
+>
+  Analyze Data →
+</Button>
               </CardContent>
             </Card>
 

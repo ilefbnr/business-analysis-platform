@@ -4,8 +4,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Upload, Lightbulb, Target, Users, DollarSign } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
+import { Upload, Lightbulb, Target } from 'lucide-react';
+import { useToast } from '@/components/ui/use-toast';
+import { useNavigate } from 'react-router-dom';
 
 const SubmitIdeaForm = () => {
   const [description, setDescription] = useState('');
@@ -15,9 +16,13 @@ const SubmitIdeaForm = () => {
     revenueModel: false,
     teamCapability: false,
   });
+  const [analysisResult, setAnalysisResult] = useState<any>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [isRunningPipeline, setIsRunningPipeline] = useState(false);
   const { toast } = useToast();
+  const navigate = useNavigate();
 
-  const handleAnalyze = () => {
+  const handleAnalyze = async () => {
     if (!description.trim()) {
       toast({
         title: "Description Required",
@@ -27,19 +32,78 @@ const SubmitIdeaForm = () => {
       return;
     }
 
-    toast({
-      title: "Analysis Started",
-      description: "Your idea is being analyzed using  framework.",
-    });
-    
-    // Simulate analysis process
-    setTimeout(() => {
+    setIsAnalyzing(true);
+    try {
+      const response = await fetch('http://127.0.0.1:8090/verify_idea', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idea: description }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      await response.json(); // Consume the initial response
+
+      // Fetch the full idea report
+      const reportResponse = await fetch('http://127.0.0.1:8090/idea_report');
+      if (!reportResponse.ok) {
+        throw new Error(`HTTP error! status: ${reportResponse.status}`);
+      }
+      const reportData = await reportResponse.json();
+      setAnalysisResult(reportData);
+
       toast({
         title: "Analysis Complete",
-        description: "Your comprehensive Porter's 5 Forces analysis is ready!",
-        variant: "default",
+        description: "Your idea has been verified and enhanced!",
       });
-    }, 3000);
+    } catch (error) {
+      toast({
+        title: "Analysis Failed",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleRunPipeline = async () => {
+    setIsRunningPipeline(true);
+    try {
+      const response = await fetch('http://127.0.0.1:8090/run_pipeline', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ idea: description }),
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      await response.json();
+
+      toast({
+        title: "Pipeline Complete",
+        description: "Your full analysis is ready! Redirecting to dashboard...",
+      });
+
+      // Redirect to dashboard
+      navigate('/dashboard');
+    } catch (error) {
+      toast({
+        title: "Pipeline Failed",
+        description: (error as Error).message,
+        variant: "destructive",
+      });
+    } finally {
+      setIsRunningPipeline(false);
+    }
   };
 
   const enhancementSuggestions = [
@@ -87,7 +151,7 @@ const SubmitIdeaForm = () => {
                     className="min-h-[200px] resize-none"
                   />
                   <div className="text-sm text-muted-foreground mt-2">
-                    {description.length}/200 characters
+                    {description.length} characters
                   </div>
                 </div>
 
@@ -96,7 +160,7 @@ const SubmitIdeaForm = () => {
                     <Upload className="w-4 h-4 mr-2" />
                     Upload Local Data
                   </Button>
-                  <span className="text-sm text-muted-foreground">0/200 characters</span>
+                  <span className="text-sm text-muted-foreground">Optional</span>
                 </div>
 
                 <Button 
@@ -104,12 +168,75 @@ const SubmitIdeaForm = () => {
                   variant="porter" 
                   size="lg" 
                   className="w-full"
-                  disabled={!description.trim()}
+                  disabled={!description.trim() || isAnalyzing}
                 >
-                  Analyze Idea →
+                  {isAnalyzing ? 'Analyzing...' : 'Analyze Idea →'}
                 </Button>
               </CardContent>
             </Card>
+
+            {/* Analysis Result */}
+            {analysisResult && (
+              <Card className="mt-6">
+                <CardHeader>
+                  <CardTitle>Idea Analysis Report</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <div>
+                    <h3 className="font-semibold">Enhanced Idea:</h3>
+                    <p className="text-sm">{analysisResult?.idea}</p>
+                  </div>
+                  {analysisResult?.analysis && (
+                    <div>
+                      <h3 className="font-semibold">Analysis:</h3>
+                      <p className="text-sm">FinTech: {analysisResult.analysis.is_fintech ? 'Yes' : 'No'}</p>
+                      <p className="text-sm">FinTech Score: {analysisResult.analysis.fintech_score}</p>
+                      <p className="text-sm">Completeness Score: {analysisResult.analysis.completeness_score}</p>
+                      <p className="text-sm">Feasibility Score: {analysisResult.analysis.feasibility_score}</p>
+                      <p className="text-sm">Overall Score: {analysisResult.analysis.overall_score}</p>
+                      <p className="text-sm">Category: {analysisResult.analysis.category}</p>
+                      <p className="text-sm">Recommendation: {analysisResult.analysis.recommendation}</p>
+                      <p className="text-sm">Feedback: {analysisResult.analysis.feedback}</p>
+                    </div>
+                  )}
+                  {analysisResult?.analysis?.missing_elements && (
+                    <div>
+                      <h3 className="font-semibold">Missing Elements:</h3>
+                      <ul className="list-disc pl-5 text-sm">
+                        {analysisResult.analysis.missing_elements.map((item: string, index: number) => (
+                          <li key={index}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {analysisResult?.analysis?.strengths && (
+                    <div>
+                      <h3 className="font-semibold">Strengths:</h3>
+                      <ul className="list-disc pl-5 text-sm">
+                        {analysisResult.analysis.strengths.map((item: string, index: number) => (
+                          <li key={index}>{item}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  {analysisResult?.timestamp && (
+                    <div>
+                      <h3 className="font-semibold">Timestamp:</h3>
+                      <p className="text-sm">{analysisResult.timestamp}</p>
+                    </div>
+                  )}
+                  <Button 
+                    onClick={handleRunPipeline}
+                    variant="porter" 
+                    size="lg" 
+                    className="w-full mt-4"
+                    disabled={isRunningPipeline}
+                  >
+                    {isRunningPipeline ? 'Running...' : 'Run Full Pipeline →'}
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
             {/* Enhancement Suggestions */}
             <Card className="mt-6">
@@ -126,6 +253,7 @@ const SubmitIdeaForm = () => {
                       key={index}
                       variant="secondary" 
                       className="cursor-pointer hover:bg-accent-foreground hover:text-accent transition-colors"
+                      onClick={() => setDescription(prev => prev + ' ' + suggestion)}
                     >
                       {suggestion}
                     </Badge>
@@ -211,7 +339,7 @@ const SubmitIdeaForm = () => {
                     }
                   />
                   <div className="grid gap-1.5 leading-none">
-                    <label htmlFor="team-capability" className="text-sm font-medium flex items-center gap-2">
+                    <label htmlFor="input" className="text-sm font-medium flex items-center gap-2">
                      <Target className="w-4 h-4 text-success" />
                       Input
                     </label>
@@ -229,7 +357,7 @@ const SubmitIdeaForm = () => {
                     }
                   />
                   <div className="grid gap-1.5 leading-none">
-                    <label htmlFor="team-capability" className="text-sm font-medium flex items-center gap-2">
+                    <label htmlFor="output" className="text-sm font-medium flex items-center gap-2">
                       <Target className="w-4 h-4 text-success" />
                       Output
                     </label>
@@ -247,7 +375,7 @@ const SubmitIdeaForm = () => {
                     }
                   />
                   <div className="grid gap-1.5 leading-none">
-                    <label htmlFor="team-capability" className="text-sm font-medium flex items-center gap-2">
+                    <label htmlFor="target-market" className="text-sm font-medium flex items-center gap-2">
                     <Target className="w-4 h-4 text-success" />
                      Target Market
                     </label>

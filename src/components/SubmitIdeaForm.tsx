@@ -64,15 +64,37 @@ const SubmitIdeaForm = () => {
 
     try {
       toast({ title: "Workflow Started", description: "Generating your business report..." });
+
+
+     
       const response = await fetch("http://127.0.0.1:7000/run-workflow");
       if (!response.ok) throw new Error("Workflow failed");
 
       const data = await response.json();
+
+      const fileName = data.report_filename
+      console.log("Report filename:", fileName)
+            const responsen = await fetch("http://127.0.0.1:7000/reports/"+fileName, {
+        method: "GET",
+      })
+      const blob = await responsen.blob()
+      const url = window.URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `strategic_analysis_${new Date().toISOString().slice(0, 10)}.pdf`
+      document.body.appendChild(link)
+      link.click()
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(url)
+
+
       toast({
         title: "Workflow Complete",
         description: `Report generated: ${data.report_filename}`,
       });
       console.log("Workflow result:", data);
+
+
     } catch (err: any) {
       console.error(err);
       toast({

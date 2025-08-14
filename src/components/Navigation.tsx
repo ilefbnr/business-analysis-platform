@@ -4,7 +4,6 @@ import { Button } from "@/components/ui/button";
 import axios from "axios";
 import LogoutButton from "../components/ui/logout-button"
 
-
 import {
   Brain,
   BarChart3,
@@ -13,9 +12,9 @@ import {
   User,
   Mic,
   Handshake
-} from "lucide-react";
+} from 'lucide-react';
 
-type UserRole = "investor" | "strategist" |"startup" | null;
+type UserRole = 'startup' | 'company' | 'investor';
 
 const Navigation = () => {
   const location = useLocation();
@@ -49,22 +48,21 @@ const Navigation = () => {
   if (loading) {
     return <div>Loading navigation...</div>; // or a spinner
   }
-
-  const getNavItems = (role: UserRole) => {
+  const getNavItems = (role:UserRole) => {
     switch (role) {
-      case "investor":
+      case 'investor':
         return [
-          { path: "/platform", label: "Find Clients", icon: Handshake },
-          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
+          { path: '/platform', label: 'Find Clients', icon: Handshake },
+          { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
         ];
-      case "startup":
-      case "strategist":
+      case 'startup':
+      case 'company':
         return [
-          { path: "/", label: "Submit Idea", icon: Lightbulb },
-          { path: "/dashboard", label: "Porter's 5Forces", icon: BarChart3 },
-          { path: "/pitch", label: "Pitch Lab", icon: Mic },
-          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
-          { path: "/platform", label: "Find Investors", icon: Handshake },
+          { path: '/', label: 'Submit Idea', icon: Lightbulb },
+          { path: '/dashboard', label: "Porter's 5Forces", icon: BarChart3 },
+          { path: '/pitch', label: 'Pitch Lab', icon: Mic },
+          { path: '/porter-bot', label: 'Porter Bot', icon: MessageSquare },
+          { path: '/platform', label: 'Find Investors', icon: Handshake },
         ];
       default:
         return [];
@@ -94,7 +92,7 @@ const Navigation = () => {
               return (
                 <Link key={item.path} to={item.path}>
                   <Button
-                    variant={isActive ? "porter" : "ghost"}
+                    variant={isActive ? 'porter' : 'ghost'}
                     size="sm"
                     className="flex items-center space-x-2"
                   >

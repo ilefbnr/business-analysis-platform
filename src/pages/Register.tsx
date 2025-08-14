@@ -8,8 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../co
 import { Label } from "../components/ui/label"
 import { Input } from "../components/ui/input"
 import { Button } from "../components/ui/button"
-import TypewriterChatbot from "../components/ui/typewriter-chatbot"
-import { UserPlus, TrendingUp, Loader2, Users, BarChart3, Check, Brain, Target, Lightbulb } from "lucide-react"
+import { UserPlus, TrendingUp, Loader2, Users, BarChart3, Check } from "lucide-react"
 import axios from "axios"
 
 interface RegisterResponse {
@@ -20,6 +19,7 @@ const Register: React.FC = () => {
   const [email, setEmail] = useState<string>("")
   const [password, setPassword] = useState<string>("")
   const [role, setRole] = useState<string>("investor")
+  const [isCompany, setIsCompany] = useState<boolean>(false) 
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [error, setError] = useState<string>("")
   const [showSuccess, setShowSuccess] = useState<boolean>(false)
@@ -34,13 +34,17 @@ const Register: React.FC = () => {
     setIsLoading(true)
     setError("")
 
+    // Determine actual role based on checkbox
+    const actualRole =
+      role === "strategist" ? (isCompany ? "company" : "startup") : role
+
     try {
       const res = await axios.post<RegisterResponse>(
         "http://127.0.0.1:8000/register",
         {
           email: email,
           password: password,
-          role: role,
+          role: actualRole,
         },
         {
           headers: { "Content-Type": "application/json" },
@@ -51,6 +55,7 @@ const Register: React.FC = () => {
       setEmail("")
       setPassword("")
       setRole("investor")
+      setIsCompany(false)
       setAcceptTerms(false)
     } catch (err: any) {
       if (err.response?.data?.detail) {
@@ -100,7 +105,7 @@ const Register: React.FC = () => {
         </nav>
       </header>
 
-      {/* Animated Background Elements */}
+      {/* Animated Background */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-20 left-1/4 w-72 h-72 bg-purple-500/5 rounded-full blur-3xl animate-pulse" />
         <div
@@ -116,9 +121,9 @@ const Register: React.FC = () => {
       <main className="relative min-h-screen bg-gradient-to-b from-white to-gray-50 flex items-center justify-center p-4">
         <div className="w-full max-w-6xl bg-white rounded-2xl shadow-2xl overflow-hidden">
           <div className="flex items-center justify-center min-h-[700px]">
-            {/* Left Side - Form Section */}
-            <div className="p-4 lg:p-6 flex flex-col justify-center bg-white overflow-y-auto">
 
+            {/* Left Side - Form */}
+            <div className="p-4 lg:p-6 flex flex-col justify-center bg-white overflow-y-auto">
               <div className="max-w-sm mx-auto w-full">
                 <Card className="shadow-lg bg-white border-gray-200">
                   <CardHeader className="space-y-3">
@@ -147,6 +152,7 @@ const Register: React.FC = () => {
                         register()
                       }}
                     >
+                      {/* Email */}
                       <div className="space-y-2">
                         <Label htmlFor="email" className="text-base text-gray-700">
                           Email Address
@@ -162,6 +168,7 @@ const Register: React.FC = () => {
                         />
                       </div>
 
+                      {/* Password */}
                       <div className="space-y-2">
                         <Label htmlFor="password" className="text-base text-gray-700">
                           Password
@@ -178,9 +185,11 @@ const Register: React.FC = () => {
                         <p className="text-sm text-gray-500">Minimum 8 characters with letters and numbers</p>
                       </div>
 
+                      {/* Account Type */}
                       <div className="space-y-3">
                         <Label className="text-base text-gray-700">Account Type</Label>
                         <div className="grid grid-cols-2 gap-3">
+                          {/* Investor */}
                           <button
                             type="button"
                             onClick={() => setRole("investor")}
@@ -203,30 +212,53 @@ const Register: React.FC = () => {
                             <p className="text-sm text-gray-600">Transform your fintech idea into a strategy</p>
                           </button>
 
-                          <button
-                            type="button"
-                            onClick={() => setRole("strategist")}
-                            className={`p-4 rounded-xl border-2 transition-all duration-200 text-left ${
-                              role === "strategist"
-                                ? "border-purple-500 bg-purple-50 shadow-md"
-                                : "border-gray-200 hover:border-purple-300"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 mb-2">
-                              <BarChart3
-                                className={`h-5 w-5 ${role === "strategist" ? "text-purple-600" : "text-gray-500"}`}
-                              />
-                              <span
-                                className={`font-semibold ${role === "strategist" ? "text-purple-600" : "text-gray-900"}`}
-                              >
-                                Idea Holder
-                              </span>
-                            </div>
-                            <p className="text-sm text-gray-600">Help entrepreneurs build winning strategies</p>
-                          </button>
+                          {/* Idea Holder */}
+                         {/* Strategist selection button */}
+<button
+  type="button"
+  onClick={() => setRole("strategist")}
+  className={`p-4 rounded-xl border-2 transition-all duration-200 text-left ${
+    role === "strategist"
+      ? "border-purple-500 bg-purple-50 shadow-md"
+      : "border-gray-200 hover:border-purple-300"
+  }`}
+>
+  <div className="flex items-center gap-3 mb-2">
+    <BarChart3
+      className={`h-5 w-5 ${role === "strategist" ? "text-purple-600" : "text-gray-500"}`}
+    />
+    <span
+      className={`font-semibold ${role === "strategist" ? "text-purple-600" : "text-gray-900"}`}
+    >
+      Idea Holder
+    </span>
+  </div>
+  <p className="text-sm text-gray-600">Help entrepreneurs build winning strategies</p>
+</button>
+
+{/* Company checkbox for strategist */}
+{role === "strategist" && (
+  <div className="flex items-start gap-3 mt-2">
+    <button
+      type="button"
+      onClick={() => setIsCompany(!isCompany)}
+      className={`mt-0.5 w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 ${
+        isCompany ? "bg-purple-500 border-purple-400" : "border-gray-300 hover:border-purple-400"
+      }`}
+    >
+      {isCompany && <Check className="h-3 w-3 text-white" />}
+    </button>
+    <div className="text-sm text-gray-600 leading-relaxed">
+      I work with a company
+    </div>
+  </div>
+)}
+
+
                         </div>
                       </div>
 
+                      {/* Accept Terms */}
                       <div className="flex items-start gap-3">
                         <button
                           type="button"
@@ -264,32 +296,10 @@ const Register: React.FC = () => {
                         )}
                       </Button>
                     </form>
-
-                    <div className="text-center pt-4">
-                      <p className="text-gray-600">
-                        Already have an account?{" "}
-                        <Link
-                          to="/login"
-                          className="font-semibold text-purple-600 hover:text-purple-700 transition-colors"
-                        >
-                          Sign in
-                        </Link>
-                      </p>
-                    </div>
                   </CardContent>
                 </Card>
-
-                {/* Security Badge */}
-                <div className="mt-6 text-center">
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 shadow-sm">
-                    <div className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span className="text-sm font-medium text-gray-600">Enterprise-grade security</span>
-                  </div>
-                </div>
               </div>
             </div>
-
-          
           </div>
         </div>
       </main>

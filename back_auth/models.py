@@ -3,9 +3,11 @@ import enum
 from datetime import datetime
 from database import Base
 
+# Nouveau Enum avec startup et company
 class RoleEnumDB(enum.Enum):
     investor = "investor"
-    strategist = "strategist"
+    startup = "startup"
+    company = "company"
 
 class User(Base):
     __tablename__ = "users"

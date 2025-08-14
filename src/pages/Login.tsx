@@ -51,12 +51,12 @@ export default function LoginPage() {
       const userData = await meRes.json()
 
       if (userData.role === "investor") {
-        window.location.href = "/platform"
-      } else if (userData.role === "strategist") {
-        window.location.href = "/SubmitPage"
-      } else {
-        setError("Unknown role, please contact support.")
-      }
+  window.location.href = "/platform";
+} else if (["startup", "company"].includes(userData.role)) {
+  window.location.href = "/SubmitPage";
+} else {
+  setError("Unknown role, please contact support.");
+}
     } catch (err: any) {
       console.error(err)
       setError(err.message || "An error occurred. Please try again later.")

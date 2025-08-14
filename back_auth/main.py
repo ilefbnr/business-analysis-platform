@@ -117,6 +117,11 @@ def investor_only(current_user=Depends(require_role("investor"))):
     return {"message": "Investor content"}
 
 
-@app.get("/strategist-data")
-def strategist_only(current_user=Depends(require_role("strategist"))):
-    return {"message": "Idea Owner content"}
+@app.get("/startup-data")
+def startup_only(current_user=Depends(require_role("startup"))):
+    return {"message": "Startup content"}
+
+
+@app.get("/company-data")
+def company_only(current_user=Depends(require_role("company"))):
+    return {"message": "Company content"}

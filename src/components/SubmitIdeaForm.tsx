@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from "react";
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -6,6 +6,9 @@ import { Badge } from '@/components/ui/badge';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Upload, Lightbulb, Target, Users, DollarSign } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import axios from "axios";
+
+type UserRole = 'startup' | 'company' | 'investor'|null;
 
 const SubmitIdeaForm = () => {
   const [description, setDescription] = useState('');
@@ -16,6 +19,41 @@ const SubmitIdeaForm = () => {
     teamCapability: false,
   });
   const { toast } = useToast();
+   const [userRole, setUserRole] = useState<UserRole>(null);
+  const [loading, setLoading] = useState(true);
+    const [activeTab, setActiveTab] = useState("");
+
+    useEffect(() => {
+    const fetchUserRole = async () => {
+      const token = localStorage.getItem("token");
+      console.log("Token from localStorage:", token);
+      if (!token) {
+        window.location.href = "/login";
+        return;
+      }
+      try {
+        const meRes = await axios.get("http://127.0.0.1:8000/me", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const role = meRes.data.role as UserRole;
+        setUserRole(role);
+
+        // Set initial tab for company/startup
+        if (role === "company" || role === "startup") {
+          setActiveTab("investors");
+        }
+      } catch (error) {
+        console.error("Failed to fetch user role", error);
+        window.location.href = "/login";
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUserRole();
+  }, []);
+  if (loading) return <div>Loading...</div>;
+  if (!userRole) return <div className="text-red-500">Unable to determine user role</div>;
 
   const handleAnalyze = () => {
     if (!description.trim()) {
@@ -91,13 +129,15 @@ const SubmitIdeaForm = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <Button variant="outline" size="sm">
-                    <Upload className="w-4 h-4 mr-2" />
-                    Upload Local Data
-                  </Button>
-                  <span className="text-sm text-muted-foreground">0/2000 characters</span>
-                </div>
+                {userRole === "company" && (
+  <div className="flex items-center gap-2">
+    <Button variant="outline" size="sm">
+      <Upload className="w-4 h-4 mr-2" />
+      Upload Local Data
+    </Button>
+    <span className="text-sm text-muted-foreground">0/200 characters</span>
+  </div>
+)}
 
                 <Button 
                   onClick={handleAnalyze}

@@ -21,61 +21,58 @@ import {
   Zap,
 } from "lucide-react";
 
-type UserRole = "investor" | "Idea Owner" |"startup" | null;
+type UserRole = "startup" | "company" | "investor";
 
 const InnovationPlatform = () => {
-  const [USER_ROLE, setUserRole] = useState<UserRole>(null);
+  const [USER_ROLE, setUserRole] = useState<UserRole | null>(null);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<string>("");
+  const [activeTab, setActiveTab] = useState("");
 
   const featuredIdeas = [
     {
       id: 1,
       title: "AI-Powered Personal Fitness Coach",
-      description:
-        "Mobile app that creates personalized workout plans using computer vision and machine learning.",
+      description: "Mobile app that creates personalized workout plans using computer vision and machine learning.",
       author: "Sarah Chen",
       tags: ["AI", "Fitness", "Mobile App", "Computer Vision"],
       score: "85/100",
       funding: "$500K",
-      timeAgo: "2 days ago",
+      timeAgo: "2 days ago"
     },
     {
       id: 2,
       title: "Sustainable Packaging Solutions",
-      description:
-        "Biodegradable packaging made from agricultural waste for e-commerce companies.",
+      description: "Biodegradable packaging made from agricultural waste for e-commerce companies.",
       author: "Michael Rodriguez",
       tags: ["Sustainability", "E-commerce", "Manufacturing", "Green Tech"],
       score: "78/100",
       location: "Austin, TX",
-      timeAgo: "1 week ago",
+      timeAgo: "1 week ago"
     },
     {
       id: 3,
       title: "Virtual Reality Learning Platform",
-      description:
-        "Immersive VR education platform for STEM subjects in K-12 schools.",
+      description: "Immersive VR education platform for STEM subjects in K-12 schools.",
       author: "Dr. Emily Watson",
       tags: ["VR", "Education", "STEM", "K-12"],
       score: "72/100",
-      timeAgo: "3 days ago",
+      timeAgo: "3 days ago"
     },
     {
       id: 4,
       title: "Smart Home Energy Optimizer",
-      description:
-        "IoT system that automatically optimizes home energy consumption and reduces utility costs.",
+      description: "IoT system that automatically optimizes home energy consumption and reduces utility costs.",
       author: "Alex Kim",
       tags: ["IoT", "Smart Home", "Energy", "Automation"],
       score: "81/100",
-      timeAgo: "5 days ago",
-    },
+      timeAgo: "5 days ago"
+    }
   ];
 
   useEffect(() => {
     const fetchUserRole = async () => {
       const token = localStorage.getItem("token");
+      console.log("Token from localStorage:", token);
       if (!token) {
         window.location.href = "/login";
         return;
@@ -84,9 +81,11 @@ const InnovationPlatform = () => {
         const meRes = await axios.get("http://127.0.0.1:8000/me", {
           headers: { Authorization: `Bearer ${token}` },
         });
-        setUserRole(meRes.data.role);
-        // Set initial active tab for company/startup
-        if (meRes.data.role === "company" || meRes.data.role === "startup") {
+        const role = meRes.data.role as UserRole;
+        setUserRole(role);
+
+        // Set initial tab for company/startup
+        if (role === "company" || role === "startup") {
           setActiveTab("investors");
         }
       } catch (error) {
@@ -100,43 +99,16 @@ const InnovationPlatform = () => {
     fetchUserRole();
   }, []);
 
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  if (loading) return <div>Loading...</div>;
+  if (!USER_ROLE) return <div className="text-red-500">Unable to determine user role</div>;
 
-  if (!USER_ROLE) {
-    return <div>Unable to determine user role.</div>;
-  }
-
-  // Tabs for company or startup users
-  const availableTabs =
-    USER_ROLE === "startup" || USER_ROLE === "Idea Owner"
-      ? [
-          { value: "investors", label: "Find Investors" },
-          { value: "submissions", label: "My Submissions" },
-        ]
-      : [];
-
-  const getNavItems = (role: UserRole) => {
-    switch (role) {
-      case "investor":
-        return [
-          { path: "/platform", label: "Find Clients", icon: Users },
-          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
-        ];
-      case "startup":
-      case "Idea Owner":
-        return [
-          { path: "/", label: "Submit Idea", icon: Zap },
-          { path: "/dashboard", label: "Porter's 5 Forces", icon: Filter },
-          { path: "/pitch", label: "Pitch Lab", icon: Eye },
-          { path: "/porter-bot", label: "Porter Bot", icon: MessageSquare },
-          { path: "/platform", label: "Find Investors", icon: Users },
-        ];
-      default:
-        return [];
-    }
-  };
+  // Tabs only for company/startup
+  const availableTabs = (USER_ROLE === "startup" || USER_ROLE === "company") 
+    ? [
+      { value: "investors", label: "Find Investors" },
+      { value: "submissions", label: "My Submissions" },
+    ] 
+    : [];
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -151,17 +123,13 @@ const InnovationPlatform = () => {
           </p>
         </div>
 
-        {/* If investor, show ideas grid directly */}
+        {/* Investor view */}
         {USER_ROLE === "investor" && (
           <>
-            {/* Search & Filter */}
             <div className="flex flex-col md:flex-row gap-4 mb-8">
               <div className="flex-1 relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-                <Input
-                  placeholder="Search ideas, categories, or authors..."
-                  className="pl-10"
-                />
+                <Input placeholder="Search ideas, categories, or authors..." className="pl-10" />
               </div>
               <Button variant="outline" className="flex items-center gap-2">
                 <Filter className="w-4 h-4" />
@@ -169,20 +137,14 @@ const InnovationPlatform = () => {
               </Button>
             </div>
 
-            {/* Ideas Grid */}
             <div className="lg:col-span-3 mb-12">
               <div className="grid md:grid-cols-3 gap-6">
                 {featuredIdeas.map((idea) => (
-                  <Card
-                    key={idea.id}
-                    className="hover:shadow-lg transition-shadow"
-                  >
+                  <Card key={idea.id} className="hover:shadow-lg transition-shadow">
                     <CardHeader>
                       <div className="flex justify-between items-start mb-2">
                         <div className="text-right">
-                          <div className="text-sm font-semibold text-blue-600">
-                            {idea.score}
-                          </div>
+                          <div className="text-sm font-semibold text-blue-600">{idea.score}</div>
                           <div className="text-xs text-gray-500">Score</div>
                         </div>
                       </div>
@@ -193,9 +155,7 @@ const InnovationPlatform = () => {
                     <CardContent>
                       <div className="flex flex-wrap gap-1 mb-4">
                         {idea.tags.map((tag, index) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {tag}
-                          </Badge>
+                          <Badge key={index} variant="outline" className="text-xs">{tag}</Badge>
                         ))}
                       </div>
 
@@ -223,8 +183,8 @@ const InnovationPlatform = () => {
           </>
         )}
 
-        {/* If company or startup, show tabs */}
-        {(USER_ROLE === "Idea Owner" || USER_ROLE === "startup") && (
+        {/* Company / Startup view */}
+        {(USER_ROLE === "company" || USER_ROLE === "startup") && (
           <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-8">
             <TabsList className="grid w-full grid-cols-2">
               {availableTabs.map((tab) => (

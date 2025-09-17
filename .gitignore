@@ -1,4 +1,7 @@
 # Logs
+.env
+*.env
+*.log
 logs
 *.log
 npm-debug.log*
